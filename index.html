@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offshore Talent OS — Tese de Investimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #060E18;
+  --bg: #0A1628;
+  --bg-surface: #0F1F38;
+  --bg-elevated: #132744;
+  --fg: #EDF0F5;
+  --fg-secondary: #8899B4;
+  --fg-muted: #5A6E8A;
+  --accent: #00C9B6;
+  --accent-glow: rgba(0,201,182,0.18);
+  --accent-soft: rgba(0,201,182,0.08);
+  --gold: #C9A84C;
+  --gold-soft: rgba(201,168,76,0.12);
+  --green: #2ED47A;
+  --green-soft: rgba(46,212,122,0.10);
+  --red: #F0445C;
+  --red-soft: rgba(240,68,92,0.08);
+  --amber: #F59E0B;
+  --amber-soft: rgba(245,158,11,0.10);
+  --border: rgba(136,153,180,0.12);
+  --border-light: rgba(136,153,180,0.08);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+  --shadow-elevated: 0 1px 2px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body {
+  font-family:'DM Sans',-apple-system,sans-serif;
+  background:var(--bg-deep);
+  color:var(--fg);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* AMBIENT LIGHT */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(0,201,182,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 85% 80%, rgba(0,201,182,0.03) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,168,76,0.02) 0%, transparent 70%);
+}
+
+/* GRAIN OVERLAY */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:0.035;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.container { max-width:1240px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+
+/* NAV */
+.topbar {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(6,14,24,0.82); backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:1px solid var(--border);
+  transition:background 0.3s ease;
+}
+.topbar-inner {
+  display:flex; align-items:center; justify-content:space-between;
+  height:68px; max-width:1240px; margin:0 auto; padding:0 28px;
+}
+.brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--fg); }
+.brand svg { width:34px; height:34px; color:var(--accent); }
+.brand-text strong { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+.brand-text small { display:block; font-size:10px; color:var(--fg-muted); letter-spacing:0.04em; text-transform:uppercase; }
+.nav-links { display:flex; gap:2px; }
+.nav-links a {
+  color:var(--fg-secondary); text-decoration:none; font-size:12px; font-weight:500;
+  padding:6px 14px; border-radius:var(--radius-sm); transition:all 0.2s ease;
+  letter-spacing:0.01em;
+}
+.nav-links a:hover { color:var(--fg); background:rgba(255,255,255,0.04); }
+
+/* PROGRESS BAR */
+.progress-bar {
+  position:fixed; top:68px; left:0; height:2px; background:var(--accent);
+  z-index:99; transition:width 0.1s linear;
+  box-shadow:0 0 8px var(--accent-glow);
+}
+
+/* SECTION BASE */
+.section { padding:clamp(64px, 10vw, 120px) 0; position:relative; }
+.section-label {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:10px; font-weight:600; letter-spacing:0.14em;
+  color:var(--accent); text-transform:uppercase; margin-bottom:20px;
+}
+.section-label::before { content:''; width:20px; height:1px; background:var(--accent); }
+.section-title {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(28px, 4vw, 44px); font-weight:700;
+  line-height:1.15; letter-spacing:-0.02em; margin-bottom:16px;
+  color:var(--fg);
+}
+.section-subtitle {
+  font-size:clamp(15px, 1.8vw, 18px); color:var(--fg-secondary);
+  max-width:620px; line-height:1.65;
+}
+
+/* HERO */
+.hero { min-height:100vh; display:flex; align-items:center; padding-top:100px; }
+.hero .container { width:100%; }
+.hero-grid { display:grid; grid-template-columns:1fr 440px; gap:clamp(40px, 8vw, 80px); align-items:center; }
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'Space Grotesk',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:0.12em; color:var(--accent); text-transform:uppercase; margin-bottom:28px;
+}
+.hero-eyebrow .pulse {
+  width:7px; height:7px; background:var(--accent); border-radius:50%;
+  box-shadow:0 0 12px var(--accent), 0 0 24px var(--accent-glow);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.6; transform:scale(1.3); }
+}
+.hero h1 {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(36px, 5.5vw, 60px); font-weight:700;
+  line-height:1.08; letter-spacing:-0.025em; margin-bottom:24px;
+}
+.hero h1 em {
+  font-family:'Crimson Text',serif; font-style:italic; font-weight:400;
+  color:var(--accent); display:inline;
+}
+.hero-lead { font-size:clamp(15px, 1.5vw, 17px); color:var(--fg-secondary); line-height:1.7; max-width:520px; margin-bottom:36px; }
+.hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:48px; }
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:14px 28px; border-radius:var(--radius-sm);
+  font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600;
+  text-decoration:none; cursor:pointer; transition:all 0.25s var(--ease); border:none;
+  letter-spacing:0.01em;
+}
+.btn-primary { background:var(--accent); color:var(--bg-deep); }
+.btn-primary:hover { background:#00E5D0; transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,201,182,0.3); }
+.btn-ghost {
+  background:transparent; color:var(--fg); border:1px solid rgba(255,255,255,0.15);
+}
+.btn-ghost:hover { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.25); }
+
+.hero-stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+.hero-stat {
+  padding:16px; border-radius:var(--radius-sm);
+  background:rgba(255,255,255,0.02); border:1px solid var(--border-light);
+}
+.hero-stat strong { font-family:'Space Grotesk',sans-serif; font-size:14px; display:block; margin-bottom:2px; }
+.hero-stat span { font-size:11px; color:var(--fg-muted); }
+
+/* DECISION CARD */
+.decision-card {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:32px;
+  box-shadow:var(--shadow-card); position:relative; overflow:hidden;
+}
+.decision-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--accent), var(--gold));
+}
+.verdict-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 14px; border-radius:100px; font-size:11px; font-weight:700;
+  background:var(--green-soft); color:var(--green);
+  border:1px solid rgba(46,212,122,0.2); margin-bottom:20px;
+  text-transform:uppercase; letter-spacing:0.06em;
+}
+.verdict-badge::before { content:''; width:6px; height:6px; background:var(--green); border-radius:50%; }
+.decision-card h2 { font-family:'Space Grotesk',sans-serif; font-size:20px; margin-bottom:12px; }
+.decision-card > p { font-size:13px; color:var(--fg-secondary); line-height:1.7; margin-bottom:20px; }
+.decision-row { display:flex; flex-direction:column; gap:6px; margin-bottom:20px; }
+.decision-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px;
+  border-radius:var(--radius-sm); font-size:13px;
+}
+.decision-item.go { background:var(--green-soft); border:1px solid rgba(46,212,122,0.15); }
+.decision-item.go .tag { color:var(--green); font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; }
+.decision-item.nogo { background:var(--red-soft); border:1px solid rgba(240,68,92,0.12); }
+.decision-item.nogo .tag { color:var(--red); font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; }
+.blockquote {
+  font-size:13px; color:var(--accent); font-style:italic;
+  border-left:2px solid var(--accent); padding-left:16px;
+  font-family:'Crimson Text',serif; line-height:1.6;
+}
+
+/* VALUE CHAIN */
+.value-chain { display:flex; align-items:stretch; justify-content:center; gap:0; padding:16px 0; flex-wrap:wrap; }
+.chain-step {
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  padding:20px 24px; min-width:140px; position:relative;
+}
+.chain-step::after {
+  content:'→'; position:absolute; right:-12px; top:50%; transform:translateY(-50%);
+  font-size:18px; color:var(--fg-muted); opacity:0.4;
+}
+.chain-step:last-child::after { display:none; }
+.chain-num {
+  width:52px; height:52px; border-radius:50%;
+  background:var(--accent-soft); border:2px solid rgba(0,201,182,0.22);
+  color:var(--accent); display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px;
+  margin-bottom:14px; transition:all 0.3s var(--ease);
+}
+.chain-step:hover .chain-num { background:var(--accent); color:var(--bg-deep); transform:scale(1.08); }
+.chain-step strong { font-size:14px; font-weight:600; margin-bottom:4px; }
+.chain-step small { font-size:11px; color:var(--fg-muted); line-height:1.4; }
+
+/* KPI METRICS */
+.kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+.kpi-card {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:clamp(20px, 3vw, 28px);
+  transition:all 0.3s var(--ease); position:relative; overflow:hidden;
+}
+.kpi-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-elevated); border-color:var(--border); }
+.kpi-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--accent); transform:scaleX(0); transition:transform 0.3s var(--ease);
+  transform-origin:left;
+}
+.kpi-card:hover::after { transform:scaleX(1); }
+.kpi-value { font-family:'Space Grotesk',sans-serif; font-size:clamp(32px, 4vw, 48px); font-weight:700; display:block; margin-bottom:6px; letter-spacing:-0.02em; }
+.kpi-value.accent { color:var(--accent); }
+.kpi-card strong { font-size:14px; display:block; margin-bottom:4px; }
+.kpi-card p { font-size:12px; color:var(--fg-muted); line-height:1.5; }
+
+/* TWO COLUMN LAYOUT */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
+
+/* PROBLEM / SOLUTION CARDS */
+.problem-card, .solution-card {
+  padding:clamp(24px, 4vw, 36px); border-radius:var(--radius-lg);
+}
+.problem-card {
+  background:rgba(240,68,92,0.04); border:1px solid rgba(240,68,92,0.12);
+}
+.solution-card {
+  background:var(--accent-soft); border:1px solid rgba(0,201,182,0.15);
+}
+.card-kicker {
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em;
+  margin-bottom:16px; display:block;
+}
+.problem-card .card-kicker { color:var(--red); }
+.solution-card .card-kicker { color:var(--accent); }
+.problem-card h3, .solution-card h3 { font-family:'Space Grotesk',sans-serif; font-size:20px; margin-bottom:20px; }
+.feature-list { list-style:none; }
+.feature-list li {
+  font-size:13px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04); color:var(--fg-secondary);
+  line-height:1.5;
+}
+.feature-list li::before { content:'▸ '; color:var(--accent); font-size:10px; }
+.problem-card .feature-list li::before { content:'▸ '; color:var(--red); }
+
+/* TABELA */
+.table-wrap {
+  overflow-x:auto; border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--bg-surface);
+}
+.comparison-table { width:100%; border-collapse:collapse; font-size:13px; }
+.comparison-table thead th {
+  background:rgba(15,31,56,0.8); padding:16px 20px; text-align:left;
+  font-family:'Space Grotesk',sans-serif; font-weight:600; color:var(--fg-muted);
+  font-size:10px; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;
+}
+.comparison-table tbody td { padding:14px 20px; border-top:1px solid var(--border-light); }
+.comparison-table tbody tr { transition:background 0.2s ease; }
+.comparison-table tbody tr:hover { background:rgba(0,201,182,0.03); }
+.comparison-table td:first-child { font-weight:600; color:var(--fg); white-space:nowrap; }
+.comparison-table td:nth-child(4) { color:var(--amber); font-size:12px; }
+
+/* PRICING */
+.pricing-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+.price-card {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:clamp(20px, 3vw, 28px);
+  transition:all 0.3s var(--ease);
+}
+.price-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-elevated); }
+.price-card.featured { border-color:var(--accent); background:rgba(0,201,182,0.04); position:relative; }
+.price-card.featured::before {
+  content:'Recomendado'; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+  background:var(--accent); color:var(--bg-deep); font-size:9px; font-weight:700;
+  padding:3px 12px; border-radius:100px; text-transform:uppercase; letter-spacing:0.06em;
+}
+.price-card > span { font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--fg-muted); display:block; margin-bottom:8px; }
+.price-card strong { font-family:'Space Grotesk',sans-serif; font-size:27px; display:block; margin-bottom:4px; }
+.price-card small { font-size:12px; color:var(--fg-muted); display:block; margin-bottom:20px; }
+.price-card ul { list-style:none; }
+.price-card li { font-size:13px; padding:6px 0; border-bottom:1px solid var(--border-light); color:var(--fg-secondary); }
+.price-card li::before { content:'✓ '; color:var(--accent); font-size:11px; }
+
+/* VERIFICATION LADDER */
+.verif-ladder { display:grid; grid-template-columns:repeat(4, 1fr); gap:2px; }
+.verif-step {
+  background:var(--bg-surface); padding:clamp(20px, 3vw, 32px) 20px; text-align:center;
+  border-radius:var(--radius); position:relative;
+}
+.verif-num {
+  width:48px; height:48px; border-radius:50%; margin:0 auto 14px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;
+}
+.verif-step:nth-child(1) .verif-num { background:rgba(136,153,180,0.1); color:var(--fg-secondary); }
+.verif-step:nth-child(2) .verif-num { background:var(--amber-soft); color:var(--amber); }
+.verif-step:nth-child(3) .verif-num { background:var(--accent-soft); color:var(--accent); }
+.verif-step:nth-child(4) .verif-num { background:var(--green-soft); color:var(--green); }
+.verif-step strong { display:block; font-size:14px; margin-bottom:6px; }
+.verif-step small { font-size:11px; color:var(--fg-muted); line-height:1.5; }
+
+/* KPIS */
+.kpi-panels { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+.kpi-panel {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px;
+}
+.kpi-panel h3 { font-family:'Space Grotesk',sans-serif; font-size:14px; margin-bottom:16px; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em; font-weight:600; }
+.kpi-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--border-light); font-size:13px; }
+.kpi-row span { color:var(--fg-secondary); }
+.kpi-row strong { font-family:'Space Grotesk',sans-serif; font-size:15px; }
+
+/* SIMULATOR */
+.simulator {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:clamp(28px, 5vw, 40px);
+  box-shadow:var(--shadow-card);
+}
+.sim-grid { display:grid; grid-template-columns:1fr 340px; gap:48px; align-items:start; }
+.sim-slider { margin-bottom:22px; }
+.sim-slider label { display:flex; justify-content:space-between; font-size:13px; color:var(--fg-secondary); margin-bottom:10px; }
+.sim-slider output { font-weight:700; color:var(--accent); font-family:'Space Grotesk',sans-serif; }
+.sim-slider input[type=range] {
+  width:100%; height:6px; -webkit-appearance:none; appearance:none;
+  background:rgba(255,255,255,0.06); border-radius:3px; outline:none;
+}
+.sim-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:20px; height:20px; background:var(--accent); border-radius:50%;
+  cursor:pointer; box-shadow:0 0 12px var(--accent-glow); transition:transform 0.15s ease;
+}
+.sim-slider input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.15); }
+.sim-results {
+  background:rgba(6,14,24,0.6); border-radius:var(--radius); padding:28px;
+  border:1px solid var(--border-light);
+}
+.sim-results > div { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border-light); font-size:13px; }
+.sim-results > div:last-child { border-bottom:none; margin-top:8px; padding-top:18px; border-top:2px solid var(--accent); }
+.sim-results span { color:var(--fg-secondary); }
+.sim-results strong { font-family:'Space Grotesk',sans-serif; font-size:22px; color:var(--accent); }
+.sim-results small { display:block; font-size:11px; color:var(--fg-muted); margin-top:4px; }
+
+/* OPPORTUNITY SCORE */
+.score-container { display:flex; align-items:center; gap:clamp(32px, 6vw, 56px); justify-content:center; flex-wrap:wrap; }
+.score-ring-wrap { flex-shrink:0; }
+.score-ring {
+  width:clamp(140px, 20vw, 180px); height:clamp(140px, 20vw, 180px);
+  border-radius:50%; position:relative;
+  background:conic-gradient(var(--accent) 0deg calc(var(--score, 63.5) * 3.6deg), rgba(15,31,56,0.5) calc(var(--score, 63.5) * 3.6deg) 360deg);
+  display:flex; align-items:center; justify-content:center;
+}
+.score-inner {
+  width:calc(100% - 32px); height:calc(100% - 32px); border-radius:50%;
+  background:var(--bg-deep); display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.score-num { font-family:'Space Grotesk',sans-serif; font-size:clamp(36px, 5vw, 48px); font-weight:700; color:var(--accent); line-height:1; }
+.score-total { font-size:14px; color:var(--fg-muted); }
+.score-badge { font-size:12px; font-weight:700; color:var(--amber); margin-top:4px; text-transform:uppercase; letter-spacing:0.04em; }
+.score-bars { flex:1; min-width:280px; max-width:480px; }
+.bar-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.bar-label { width:100px; font-size:11px; color:var(--fg-muted); flex-shrink:0; text-align:right; }
+.bar-fill-wrap { flex:1; height:22px; background:rgba(15,31,56,0.4); border-radius:4px; overflow:hidden; position:relative; }
+.bar-fill {
+  height:100%; border-radius:4px; display:flex; align-items:center; padding-left:10px;
+  font-size:10px; font-weight:600; font-family:'Space Grotesk',sans-serif;
+  transition:width 1.2s var(--ease-spring);
+}
+.bar-fill.high { background:linear-gradient(90deg, rgba(0,201,182,0.5), rgba(0,201,182,0.3)); color:var(--accent); }
+.bar-fill.mid { background:linear-gradient(90deg, rgba(245,158,11,0.4), rgba(245,158,11,0.25)); color:var(--amber); }
+
+/* MOAT */
+.moat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+.moat-card {
+  background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px;
+  transition:all 0.3s var(--ease);
+}
+.moat-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-elevated); }
+.moat-card .moat-num {
+  font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700;
+  color:var(--accent); opacity:0.35; display:block; margin-bottom:10px;
+}
+.moat-card h3 { font-size:15px; margin-bottom:6px; }
+.moat-card p { font-size:12px; color:var(--fg-secondary); line-height:1.6; }
+
+/* TIMELINE */
+.timeline { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; position:relative; }
+.timeline::before {
+  content:''; position:absolute; top:28px; left:calc(16.67% + 12px); right:calc(16.67% + 12px);
+  height:2px; background:linear-gradient(90deg, var(--accent), rgba(0,201,182,0.3));
+  z-index:0;
+}
+.timeline-step {
+  text-align:center; position:relative; z-index:1; padding:0 12px;
+}
+.timeline-num {
+  width:56px; height:56px; border-radius:50%; margin:0 auto 20px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px;
+  background:var(--bg-deep); border:2px solid var(--accent); color:var(--accent);
+}
+.timeline-step small { display:block; font-size:11px; color:var(--fg-muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em; }
+.timeline-step h3 { font-size:16px; margin-bottom:8px; }
+.timeline-step p { font-size:12px; color:var(--fg-secondary); line-height:1.6; }
+
+/* RISKS */
+.risk-list { display:flex; flex-direction:column; gap:10px; }
+.risk-item { border-radius:var(--radius); overflow:hidden; background:var(--bg-surface); border:1px solid var(--border); transition:all 0.2s ease; }
+.risk-item:hover { border-color:rgba(255,255,255,0.12); }
+.risk-trigger {
+  width:100%; background:none; border:none; color:var(--fg);
+  display:flex; align-items:center; gap:14px; padding:18px 24px;
+  font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; text-align:left;
+}
+.risk-sev {
+  width:32px; height:32px; border-radius:8px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12px;
+}
+.risk-sev.critical { background:rgba(240,68,92,0.15); color:var(--red); }
+.risk-sev.high { background:var(--amber-soft); color:var(--amber); }
+.risk-sev.medium { background:rgba(245,158,11,0.06); color:var(--amber); }
+.risk-trigger strong { flex:1; font-weight:500; }
+.risk-trigger .arrow {
+  font-size:20px; color:var(--fg-muted); transition:transform 0.25s var(--ease);
+  font-style:normal; line-height:1;
+}
+.risk-item.open .risk-trigger .arrow { transform:rotate(45deg); }
+.risk-content { max-height:0; overflow:hidden; transition:max-height 0.4s var(--ease); }
+.risk-item.open .risk-content { max-height:180px; }
+.risk-content-inner { padding:0 24px 20px 70px; font-size:13px; color:var(--fg-secondary); line-height:1.7; }
+.risk-content-inner b { color:var(--accent); display:block; margin-top:8px; font-weight:600; }
+
+/* GO/NO-GO */
+.go-nogo { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.go-box, .nogo-box { padding:clamp(24px, 4vw, 36px); border-radius:var(--radius-lg); }
+.go-box { background:var(--green-soft); border:1px solid rgba(46,212,122,0.18); }
+.nogo-box { background:var(--red-soft); border:1px solid rgba(240,68,92,0.12); }
+.go-box h3 { font-family:'Space Grotesk',sans-serif; font-size:24px; color:var(--green); margin-bottom:20px; }
+.nogo-box h3 { font-family:'Space Grotesk',sans-serif; font-size:24px; color:var(--red); margin-bottom:20px; }
+.go-box ul, .nogo-box ul { list-style:none; }
+.go-box li, .nogo-box li { font-size:13px; padding:7px 0; color:var(--fg-secondary); }
+.go-box li::before { content:'✓ '; color:var(--green); font-weight:700; }
+.nogo-box li::before { content:'✗ '; color:var(--red); font-weight:700; }
+
+/* SOURCES */
+.sources { columns:2; column-gap:32px; }
+.sources li { font-size:12px; padding:6px 0; break-inside:avoid; color:var(--fg-muted); }
+.sources a { color:var(--fg-secondary); text-decoration:none; font-size:12px; }
+.sources a:hover { color:var(--accent); }
+
+/* FOOTER */
+.footer { border-top:1px solid var(--border); padding:48px 0 32px; text-align:center; }
+.footer strong { font-family:'Space Grotesk',sans-serif; font-size:16px; display:block; margin-bottom:4px; }
+.footer span { font-size:13px; color:var(--fg-muted); }
+
+/* REVEAL ANIMATIONS */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.7s var(--ease); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:0.05s; }
+.reveal-delay-2 { transition-delay:0.1s; }
+.reveal-delay-3 { transition-delay:0.15s; }
+
+@media (max-width:1024px) {
+  .hero-grid { grid-template-columns:1fr; }
+  .kpi-grid, .pricing-grid, .moat-grid { grid-template-columns:repeat(2, 1fr); }
+  .kpi-panels { grid-template-columns:1fr; }
+  .sim-grid, .two-col { grid-template-columns:1fr; }
+  .verif-ladder { grid-template-columns:repeat(2, 1fr); }
+  .timeline { grid-template-columns:1fr; gap:32px; }
+  .timeline::before { display:none; }
+}
+@media (max-width:640px) {
+  .nav-links { display:none; }
+  .hero h1 { font-size:32px; }
+  .kpi-grid, .pricing-grid, .moat-grid { grid-template-columns:1fr; }
+  .go-nogo, .verif-ladder { grid-template-columns:1fr; }
+  .hero-stats { grid-template-columns:repeat(2, 1fr); }
+  .score-container { flex-direction:column; }
+  .pricing-grid { grid-template-columns:1fr; }
+  .sources { columns:1; }
+  .value-chain { flex-direction:column; align-items:center; }
+  .chain-step::after { content:'↓'; right:50%; top:auto; bottom:-8px; transform:translateX(50%); }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 64 64" width="34" height="34"><path d="M13 43c8-4 14-4 22 0s14 4 22 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M19 34h26l-4-13H23z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 10v11M27 10h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span class="brand-text"><strong>Offshore Talent OS</strong><small>Tese de Investimento</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#tese">Tese</a><a href="#mercado">Mercado</a><a href="#concorrencia">Concorrência</a><a href="#produto">Produto</a><a href="#economia">Economia</a><a href="#validacao">Validação</a><a href="#veredito">Veredito</a>
+    </nav>
+  </div>
+  <div class="progress-bar" id="progressBar"></div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow"><span class="pulse"></span>Infraestrutura B2B para trabalho offshore</div>
+          <h1>Não é mais um app de vagas. É um <em>sistema operacional</em> de contratação offshore.</h1>
+          <p class="hero-lead">Plataforma de talentos verificados, documentação, compliance e matching operacional para reduzir o tempo de contratação e eliminar mobilizações frustradas.</p>
+          <div class="hero-actions">
+            <a href="#economia" class="btn btn-primary">↓ Simular Valuation</a>
+            <a href="#validacao" class="btn btn-ghost">Ver Plano de 90 Dias</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>B2B SaaS</strong><span>Receita recorrente</span></div>
+            <div class="hero-stat"><strong>Vertical</strong><span>Marítimo & Offshore</span></div>
+            <div class="hero-stat"><strong>Asset-light</strong><span>Sem folha no MVP</span></div>
+            <div class="hero-stat"><strong>Exit-ready</strong><span>Dados + Workflow</span></div>
+          </div>
+        </div>
+        <div class="decision-card reveal">
+          <div class="verdict-badge">GO com reformulação estratégica</div>
+          <h2>Decisão de Investimento</h2>
+          <p>A tese é atrativa como infraestrutura B2B. Marketplace genérico de currículos teria baixo diferencial, pouca recorrência e competição elevada.</p>
+          <div class="decision-row">
+            <div class="decision-item go"><span class="tag">Aprovado</span> SaaS de recrutamento, disponibilidade e compliance</div>
+            <div class="decision-item nogo"><span class="tag">Reprovado</span> "LinkedIn offshore" baseado em anúncios de vagas</div>
+          </div>
+          <div class="blockquote">"Quais profissionais estão qualificados, documentados, disponíveis e aptos para esta operação agora?"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUE CHAIN -->
+  <section class="section" style="padding:40px 0;">
+    <div class="container">
+      <div class="value-chain">
+        <div class="chain-step"><div class="chain-num">1</div><strong>Captar</strong><small>Talentos e vagas</small></div>
+        <div class="chain-step"><div class="chain-num">2</div><strong>Verificar</strong><small>Docs + Histórico</small></div>
+        <div class="chain-step"><div class="chain-num">3</div><strong>Combinar</strong><small>Matching operacional</small></div>
+        <div class="chain-step"><div class="chain-num">4</div><strong>Mobilizar</strong><small>Aprovação & embarque</small></div>
+        <div class="chain-step"><div class="chain-num">5</div><strong>Aprender</strong><small>Dados de contratação</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESE (PROBLEM/SOLUTION) -->
+  <section class="section" id="tese">
+    <div class="container">
+      <span class="section-label">01 · Tese Central</span>
+      <h2 class="section-title">O problema não é encontrar currículos. É encontrar pessoas prontas para embarcar.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">O mercado é fragmentado entre portais, agências e crew systems. A vantagem está em integrar oferta, documentação, disponibilidade e execução operacional.</p>
+      <div class="two-col">
+        <div class="problem-card">
+          <span class="card-kicker">Situação Atual</span>
+          <h3>Processo fragmentado e manual</h3>
+          <ul class="feature-list">
+            <li>Currículos espalhados em planilhas, e-mails, portais e WhatsApp</li>
+            <li>Disponibilidade informada mas frequentemente desatualizada</li>
+            <li>Certificados vencidos ou incompatíveis descobertos tardiamente</li>
+            <li>Recrutadores repetindo triagens e conferências manuais</li>
+            <li>Mobilizações canceladas por falha documental ou desistência</li>
+            <li>Pouca inteligência histórica sobre contratação e retenção</li>
+          </ul>
+        </div>
+        <div class="solution-card">
+          <span class="card-kicker">Produto Proposto</span>
+          <h3>Offshore Talent OS</h3>
+          <ul class="feature-list">
+            <li>Perfis profissionais marítimos e offshore padronizados</li>
+            <li>Carteira digital de certificados e alertas de vencimento</li>
+            <li>Disponibilidade confirmada por período e escala</li>
+            <li>Matching por cargo, experiência, embarcação e requisitos</li>
+            <li>Pipeline de contratação, aprovação e mobilização</li>
+            <li>Dados estruturados para decisões, auditoria e integrações</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MERCADO -->
+  <section class="section" id="mercado" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">02 · Mercado & Timing</span>
+      <h2 class="section-title">Um mercado concentrado, operacionalmente crítico e com expansão contratada.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">Demanda sustentada por novos FPSOs, perfuração, apoio marítimo, subsea e futuras operações de descomissionamento e eólica offshore.</p>
+      <div class="kpi-grid">
+        <div class="kpi-card reveal"><span class="kpi-value accent">8</span><strong>Novos sistemas de produção</strong><p>Plano Petrobras 2026–2030, sendo 7 já contratados.</p></div>
+        <div class="kpi-card reveal"><span class="kpi-value accent">11</span><strong>FPSOs em Búzios</strong><p>Implantação até 2027, ampliando complexidade operacional.</p></div>
+        <div class="kpi-card reveal"><span class="kpi-value accent">~100</span><strong>Novos poços offshore</strong><p>Associados aos projetos de expansão do ciclo atual.</p></div>
+        <div class="kpi-card reveal"><span class="kpi-value accent">39+</span><strong>Empresas ABEAM</strong><p>+ dezenas por Syndarma e ABESPetro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCORRÊNCIA -->
+  <section class="section" id="concorrencia">
+    <div class="container">
+      <span class="section-label">03 · Concorrência</span>
+      <h2 class="section-title">Cada concorrente resolve uma parte. Nenhum integra ponta a ponta.</h2>
+      <p class="section-subtitle" style="margin-bottom:32px;">A janela estratégica é combinar densidade regional, compliance verificável e workflow de mobilização.</p>
+      <div class="table-wrap reveal">
+        <table class="comparison-table">
+          <thead><tr><th>Plataforma</th><th>Categoria</th><th>Força Principal</th><th>Lacuna Explorável</th></tr></thead>
+          <tbody>
+            <tr><td>Maritime Zone</td><td>Marketplace</td><td>Volume internacional de vagas</td><td>Menor profundidade em compliance local</td></tr>
+            <tr><td>Crewell</td><td>Banco currículos</td><td>Grande base global</td><td>Atualização real de disponibilidade</td></tr>
+            <tr><td>Martide</td><td>Recrutamento + Crew</td><td>Marketplace, gestão, treinamento</td><td>Localização regulatória no Brasil</td></tr>
+            <tr><td>Crewlinker</td><td>Matching IA</td><td>Automação para recrutamento</td><td>Base verificada, densidade regional</td></tr>
+            <tr><td>Danica</td><td>Agência + Tech</td><td>Avaliação humana + automação</td><td>Produto SaaS escalável</td></tr>
+            <tr><td>DNV ShipManager</td><td>Enterprise</td><td>Gestão completa de tripulação</td><td>Aquisição de talentos, mobile</td></tr>
+            <tr><td>AMOS / SpecTec</td><td>Crew Management</td><td>Planejamento e certificados</td><td>Marketplace candidatos externos</td></tr>
+            <tr><td>RLDatix OneView</td><td>Workforce</td><td>Escalas, compliance, custos</td><td>Verticalização local e oferta ativa</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUTO + VERIFICAÇÃO -->
+  <section class="section" id="produto" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">04 · Produto</span>
+      <h2 class="section-title">Duas experiências conectadas. Um único sistema de dados.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">Profissional usa interface mobile-first gratuita. Empresa opera dashboard web com busca, decisão, compliance e gestão.</p>
+      <div class="verif-ladder reveal">
+        <div class="verif-step">
+          <div class="verif-num">01</div>
+          <strong>Autodeclarado</strong>
+          <small>Informado pelo candidato com responsabilidade sobre a veracidade</small>
+        </div>
+        <div class="verif-step">
+          <div class="verif-num">02</div>
+          <strong>Documento analisado</strong>
+          <small>Arquivo revisado pela plataforma com OCR e validação de campos</small>
+        </div>
+        <div class="verif-step">
+          <div class="verif-num">03</div>
+          <strong>Fonte confirmada</strong>
+          <small>Validação com emissor do certificado ou integração com base oficial</small>
+        </div>
+        <div class="verif-step">
+          <div class="verif-num">04</div>
+          <strong>Empresa validada</strong>
+          <small>Confirmado em contratação ou embarque real por empresa cliente</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODELO DE NEGÓCIO -->
+  <section class="section" id="modelo">
+    <div class="container">
+      <span class="section-label">05 · Modelo de Negócio</span>
+      <h2 class="section-title">Receita no lado empresarial. Profissional não paga para conseguir trabalho.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">Decisão que reduz risco regulatório (MLC), melhora aquisição e alinha o modelo com quem captura o valor econômico.</p>
+      <div class="pricing-grid">
+        <div class="price-card reveal"><span>Pequena / Agência</span><strong>R$ 2.5k–4k</strong><small>por mês</small><ul><li>Busca e filtros</li><li>Pipeline básico</li><li>Alertas documentais</li></ul></div>
+        <div class="price-card featured reveal"><span>Armador / Média</span><strong>R$ 5k–10k</strong><small>por mês</small><ul><li>Fluxos de aprovação</li><li>Shortlists automáticas</li><li>Mobilização</li></ul></div>
+        <div class="price-card reveal"><span>Operador / Grande</span><strong>R$ 15k–50k</strong><small>por mês</small><ul><li>Multiunidade</li><li>Integrações e API</li><li>Governança avançada</li></ul></div>
+        <div class="price-card reveal"><span>Implantação</span><strong>R$ 5k–30k</strong><small>por projeto</small><ul><li>Importação de base</li><li>Configuração</li><li>Treinamento</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECONOMIA + SIMULADOR -->
+  <section class="section" id="economia" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">06 · Economia & Valuation</span>
+      <h2 class="section-title">O equity nasce da recorrência, não da comissão isolada.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">Ajuste os controles para testar hipóteses de clientes, ticket e múltiplo. Os números são cenários ilustrativos.</p>
+      <div class="simulator reveal">
+        <div class="sim-grid">
+          <div>
+            <div class="sim-slider">
+              <label><span>Clientes B2B</span><output id="clientsOut">75</output></label>
+              <input type="range" id="clients" min="5" max="250" step="5" value="75">
+            </div>
+            <div class="sim-slider">
+              <label><span>Ticket médio mensal</span><output id="ticketOut">R$ 6.000</output></label>
+              <input type="range" id="ticket" min="2500" max="20000" step="500" value="6000">
+            </div>
+            <div class="sim-slider">
+              <label><span>Múltiplo de ARR</span><output id="multipleOut">4,0x</output></label>
+              <input type="range" id="multiple" min="2" max="8" step="0.5" value="4">
+            </div>
+            <div class="sim-slider">
+              <label><span>Margem bruta</span><output id="marginOut">78%</output></label>
+              <input type="range" id="margin" min="55" max="90" step="1" value="78">
+            </div>
+          </div>
+          <div class="sim-results">
+            <div><span>MRR estimado</span><strong id="mrrVal">R$ 450.000</strong></div>
+            <div><span>ARR estimado</span><strong id="arrVal">R$ 5.400.000</strong></div>
+            <div><span>Lucro bruto anual</span><strong id="profitVal">R$ 4.212.000</strong></div>
+            <div><span>Valuation ilustrativo</span><strong id="valVal">R$ 21.600.000</strong><small id="valRange">Faixa: R$ 16,2 mi – 27,0 mi</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCORE DE OPORTUNIDADE -->
+  <section class="section" id="score">
+    <div class="container">
+      <span class="section-label">07 · Score de Oportunidade</span>
+      <h2 class="section-title">63.5/100 — Testar oferta antes de investir pesado.</h2>
+      <p class="section-subtitle" style="margin-bottom:48px;">Score no limite inferior de "testar oferta". Reforça a estratégia de pilotos pagos e serviço gerenciado antes de plataforma completa.</p>
+      <div class="score-container">
+        <div class="score-ring-wrap reveal">
+          <div class="score-ring" style="--score:63.5">
+            <div class="score-inner">
+              <span class="score-num">63.5</span>
+              <span class="score-total">/100</span>
+              <span class="score-badge">Testar Oferta</span>
+            </div>
+          </div>
+        </div>
+        <div class="score-bars reveal">
+          <div class="bar-row"><span class="bar-label">Dor urgente</span><div class="bar-fill-wrap"><div class="bar-fill high" style="width:80%">16/20</div></div></div>
+          <div class="bar-row"><span class="bar-label">Disposição $</span><div class="bar-fill-wrap"><div class="bar-fill high" style="width:85%">17/20</div></div></div>
+          <div class="bar-row"><span class="bar-label">Avatar claro</span><div class="bar-fill-wrap"><div class="bar-fill high" style="width:87%">13/15</div></div></div>
+          <div class="bar-row"><span class="bar-label">Promessa forte</span><div class="bar-fill-wrap"><div class="bar-fill high" style="width:87%">13/15</div></div></div>
+          <div class="bar-row"><span class="bar-label">Entrega fácil</span><div class="bar-fill-wrap"><div class="bar-fill mid" style="width:70%">7/10</div></div></div>
+          <div class="bar-row"><span class="bar-label">Competição</span><div class="bar-fill-wrap"><div class="bar-fill high" style="width:80%">8/10</div></div></div>
+          <div class="bar-row"><span class="bar-label">Complexidade</span><div class="bar-fill-wrap"><div class="bar-fill mid" style="width:70%">7/10</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="section" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">08 · Métricas de Validação</span>
+      <h2 class="section-title">Critérios objetivos para decidir se o negócio merece capital adicional.</h2>
+      <p class="section-subtitle" style="margin-bottom:32px;">Três dimensões de KPIs: produto, marketplace e financeiro.</p>
+      <div class="kpi-panels">
+        <div class="kpi-panel reveal">
+          <h3>Produto</h3>
+          <div class="kpi-row"><span>Perfis concluídos</span><strong>> 70%</strong></div>
+          <div class="kpi-row"><span>Disponibilidade atualizada</span><strong>> 50%</strong></div>
+          <div class="kpi-row"><span>Documentação completa</span><strong>> 60%</strong></div>
+          <div class="kpi-row"><span>Entrega de shortlist</span><strong>< 48h</strong></div>
+          <div class="kpi-row"><span>Redução trabalho adm</span><strong>> 30%</strong></div>
+        </div>
+        <div class="kpi-panel reveal">
+          <h3>Marketplace</h3>
+          <div class="kpi-row"><span>Candidatos/vaga</span><strong>≥ 3</strong></div>
+          <div class="kpi-row"><span>Vagas com shortlist</span><strong>> 60%</strong></div>
+          <div class="kpi-row"><span>Indisponibilidade pós</span><strong>< 10%</strong></div>
+          <div class="kpi-row"><span>Ativos mensalmente</span><strong>> 20%</strong></div>
+        </div>
+        <div class="kpi-panel reveal">
+          <h3>Financeiro</h3>
+          <div class="kpi-row"><span>CAC payback</span><strong>< 12 meses</strong></div>
+          <div class="kpi-row"><span>Margem bruta</span><strong>> 75%</strong></div>
+          <div class="kpi-row"><span>Receita recorrente</span><strong>> 70%</strong></div>
+          <div class="kpi-row"><span>Churn anual</span><strong>< 10%</strong></div>
+          <div class="kpi-row"><span>NRR</span><strong>> 110%</strong></div>
+          <div class="kpi-row"><span>Concentração máx</span><strong>< 15%</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALIDAÇÃO 90 DIAS -->
+  <section class="section" id="validacao">
+    <div class="container">
+      <span class="section-label">09 · Validação em 90 Dias</span>
+      <h2 class="section-title">Vender antes de construir. Medir antes de escalar.</h2>
+      <p class="section-subtitle" style="margin-bottom:48px;">O primeiro marco não é lançar o aplicativo. É conseguir três empresas pagando para resolver o problema manualmente.</p>
+      <div class="timeline reveal">
+        <div class="timeline-step">
+          <div class="timeline-num">01</div>
+          <small>Dias 1–30</small>
+          <h3>Descoberta</h3>
+          <p>25 gestores, 50 profissionais, 5 centros de treinamento ou clínicas, 5 agências marítimas</p>
+        </div>
+        <div class="timeline-step">
+          <div class="timeline-num">02</div>
+          <small>Dias 31–60</small>
+          <h3>Pré-venda</h3>
+          <p>5 cartas de intenção, 3 pilotos pagos, vagas reais e base de candidatos para importação</p>
+        </div>
+        <div class="timeline-step">
+          <div class="timeline-num">03</div>
+          <small>Dias 61–90</small>
+          <h3>MVP Operacional</h3>
+          <p>Perfil, documentos, disponibilidade, vagas, filtros, shortlist, pipeline e alertas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOAT -->
+  <section class="section" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">10 · Equity & Moat</span>
+      <h2 class="section-title">Usuários não são o moat. Dados confiáveis e workflow incorporado são.</h2>
+      <p class="section-subtitle" style="margin-bottom:40px;">A IA é funcionalidade — copiável. O moat real está em 9 pilares de defesa competitiva.</p>
+      <div class="moat-grid">
+        <div class="moat-card reveal"><span class="moat-num">01</span><h3>Base verificada</h3><p>Documentos, experiência, histórico e disponibilidade — não apenas currículos</p></div>
+        <div class="moat-card reveal"><span class="moat-num">02</span><h3>Dados de atualização</h3><p>Saber quem está realmente pronto para embarcar em determinado período</p></div>
+        <div class="moat-card reveal"><span class="moat-num">03</span><h3>Motor de compliance</h3><p>Requisitos por cargo, operação, embarcação, cliente e jurisdição</p></div>
+        <div class="moat-card reveal"><span class="moat-num">04</span><h3>Histórico de matching</h3><p>Dados sobre quais perfis resultam em contratação, desempenho e retenção</p></div>
+        <div class="moat-card reveal"><span class="moat-num">05</span><h3>Integrações</h3><p>RH, treinamento, exames, gestão de tripulação e sistemas corporativos</p></div>
+        <div class="moat-card reveal"><span class="moat-num">06</span><h3>Workflow incorporado</h3><p>Cliente depende da plataforma para operar o processo diário de contratação</p></div>
+        <div class="moat-card reveal"><span class="moat-num">07</span><h3>Densidade regional</h3><p>Domínio de cargos e regiões antes de expansão ampla</p></div>
+        <div class="moat-card reveal"><span class="moat-num">08</span><h3>Receita recorrente</h3><p>Contratos anuais, baixa rotatividade e expansão de conta</p></div>
+        <div class="moat-card reveal"><span class="moat-num">09</span><h3>Marca de confiança</h3><p>Proteção contra vagas falsas, documentos inválidos e processos opacos</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RISCOS -->
+  <section class="section" id="riscos">
+    <div class="container">
+      <span class="section-label">11 · Riscos Críticos</span>
+      <h2 class="section-title">Os principais riscos são operacionais e de modelo — não tecnológicos.</h2>
+      <p class="section-subtitle" style="margin-bottom:32px;">Cada risco tem mitigação definida. O marketplace vazio é o mais urgente.</p>
+      <div class="risk-list reveal">
+        <div class="risk-item open">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev critical">01</span><strong>Marketplace vazio</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>Empresas não entram sem candidatos; candidatos não entram sem vagas.</p><b>Mitigação:</b> começar como serviço gerenciado, preenchendo oferta e demanda manualmente.</div></div>
+        </div>
+        <div class="risk-item">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev critical">02</span><strong>Dados desatualizados</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>Uma base grande e antiga vale menos que uma base pequena e ativa.</p><b>Mitigação:</b> validade de disponibilidade, confirmação periódica, lembretes e incentivos.</div></div>
+        </div>
+        <div class="risk-item">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev high">03</span><strong>Produto genérico</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>Competir com portais generalistas eleva CAC e reduz diferenciação.</p><b>Mitigação:</b> verticalizar em compliance, mobilização e tripulação.</div></div>
+        </div>
+        <div class="risk-item">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev high">04</span><strong>Serviços dominarem receita</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>Dependência excessiva de recrutadores reduz margem e múltiplo.</p><b>Mitigação:</b> separar software, recrutamento gerenciado e staffing.</div></div>
+        </div>
+        <div class="risk-item">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev medium">05</span><strong>Fraude documental</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>OCR e upload não equivalem a verificação.</p><b>Mitigação:</b> 4 níveis de validação, revisão humana e fontes emissoras.</div></div>
+        </div>
+        <div class="risk-item">
+          <button class="risk-trigger" onclick="this.closest('.risk-item').classList.toggle('open')">
+            <span class="risk-sev high">06</span><strong>Dependência de grande conta</strong><span class="arrow">+</span>
+          </button>
+          <div class="risk-content"><div class="risk-content-inner"><p>Um contrato dominante aumenta risco e reduz valuation.</p><b>Mitigação:</b> limitar cada cliente a menos de 15% da receita.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VEREDITED -->
+  <section class="section" id="veredito" style="background:rgba(15,31,56,0.2);">
+    <div class="container">
+      <span class="section-label">12 · Veredito</span>
+      <h2 class="section-title">GO — condicionado à pré-venda e à disciplina de escopo.</h2>
+      <p class="section-subtitle" style="margin-bottom:32px;">A tese possui potencial de receita recorrente, expansão e venda futura. Caminho correto: começar como plataforma B2B de recrutamento, disponibilidade e compliance, com experiência gratuita para profissionais.</p>
+      <div class="go-nogo reveal">
+        <div class="go-box">
+          <h3>GO ✓</h3>
+          <ul>
+            <li>Infraestrutura B2B vertical</li>
+            <li>Três pilotos pagos antes do desenvolvimento pesado</li>
+            <li>Nicho regional e cargos específicos</li>
+            <li>SaaS anual com compliance e workflow</li>
+            <li>Dados estruturados e integrações</li>
+          </ul>
+        </div>
+        <div class="nogo-box">
+          <h3>NO-GO ✗</h3>
+          <ul>
+            <li>Aplicativo genérico de vagas</li>
+            <li>Cobrança do trabalhador</li>
+            <li>Folha e terceirização no MVP</li>
+            <li>Expansão simultânea para todos os cargos e países</li>
+            <li>Validação baseada em downloads</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FONTES -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">Fontes & Referências</span>
+      <h2 class="section-title">Base documental utilizada na tese.</h2>
+      <ol class="sources" style="padding-left:20px;">
+        <li><a href="https://agencia.petrobras.com.br/en/w/negocio/petrobras-aprova-plano-de-neg%C3%B3cios-2026-2030" target="_blank" rel="noopener">Petrobras — Plano de Negócios 2026–2030</a></li>
+        <li><a href="https://abeam.org.br/wp-content/uploads/2023/05/Frota-do-Apoio-Maritimo.pdf" target="_blank" rel="noopener">ABEAM — Frota do apoio marítimo</a></li>
+        <li><a href="https://www.martide.com/en" target="_blank" rel="noopener">Martide — Recrutamento e crew management</a></li>
+        <li><a href="https://www.crewlinker.com/employer" target="_blank" rel="noopener">Crewlinker — Matching e automação</a></li>
+        <li><a href="https://www.dnv.com/services/ship-crew-management-software-shipmanager-crewing-1535/" target="_blank" rel="noopener">DNV ShipManager — Gestão de tripulação</a></li>
+        <li><a href="https://spectec.net/amos-software/amos-crew-management/" target="_blank" rel="noopener">AMOS / SpecTec — Crew management</a></li>
+        <li><a href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/ctpp-nrs/norma-regulamentadora-no-37-nr-37" target="_blank" rel="noopener">NR-37 — Segurança e saúde em plataformas</a></li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm" target="_blank" rel="noopener">Lei Geral de Proteção de Dados — LGPD</a></li>
+        <li><a href="https://normlex.ilo.org/dyn/nrmlx_en/f?p=NORMLEXPUB%3A91%3A0%3A%3A%3A%3AP91_SECTION%3AMLCA_AMEND_A1" target="_blank" rel="noopener">ILO / MLC — Recrutamento e colocação de marítimos</a></li>
+        <li><a href="https://aventis-advisors.com/saas-valuation-multiples/" target="_blank" rel="noopener">Aventis Advisors — Múltiplos de SaaS</a></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <strong>Offshore Talent OS</strong>
+    <span>Tese de Investimento · Brasil · 2026</span>
+  </div>
+</footer>
+
+<script>
+// Progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  progressBar.style.width = scrollHeight > 0 ? (scrollTop / scrollHeight * 100) + '%' : '0%';
+});
+
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Simulator
+function fmt(n) {
+  if (n >= 1e6) return 'R$ ' + (n/1e6).toFixed(1).replace('.', ',') + ' mi';
+  return 'R$ ' + (n/1e3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function update() {
+  const c = +document.getElementById('clients').value;
+  const t = +document.getElementById('ticket').value;
+  const m = +document.getElementById('multiple').value;
+  const g = +document.getElementById('margin').value / 100;
+  document.getElementById('clientsOut').textContent = c;
+  document.getElementById('ticketOut').textContent = fmt(t);
+  document.getElementById('multipleOut').textContent = m.toFixed(1) + 'x';
+  document.getElementById('marginOut').textContent = Math.round(g * 100) + '%';
+  const arr = c * t * 12;
+  document.getElementById('mrrVal').textContent = fmt(c * t);
+  document.getElementById('arrVal').textContent = fmt(arr);
+  document.getElementById('profitVal').textContent = fmt(arr * g);
+  document.getElementById('valVal').textContent = fmt(arr * m);
+  document.getElementById('valRange').textContent = 'Faixa: ' + fmt(arr * 3) + ' – ' + fmt(arr * 5);
+}
+document.querySelectorAll('.sim-slider input').forEach(el => el.addEventListener('input', update));
+update();
+</script>
+</body>
+</html>
